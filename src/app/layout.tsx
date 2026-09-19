@@ -16,8 +16,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Volid',
-  description: 'Volid',
+  title: 'Volid — Browser Code Editor and Workspace',
+  description: 'In-browser code editor with Monaco, WebContainer execution, real-time Convex sync, and inline AI completion.',
+  other: {
+    'page-type': 'software',
+    'site-kind': 'software',
+  },
 };
 
 export default function RootLayout({
@@ -26,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-type="software" data-radius="soft" suppressHydrationWarning>
       <body className={`${plexMono.variable} ${inter.variable} antialiased`}
       >
 
