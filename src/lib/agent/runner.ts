@@ -1,4 +1,4 @@
-import { generateText, type LanguageModel, type ModelMessage, ToolSet } from 'ai';
+import { generateText, type LanguageModel, type ModelMessage, tool, type ToolSet } from 'ai';
 import { executeTools } from './execute';
 import { TOOL_REGISTRY } from './tool';
 import { RunnerEvent, ToolContext } from './type';
@@ -21,7 +21,6 @@ export async function runAgent({
   enabledTools: string[];
   config?: RunnerConfig;
 }) {
-  // todo - add a condition in allowedTools to check if there's at least one enabled tool
   const allowedTools = Object.fromEntries(
     Object.entries(TOOL_REGISTRY).filter(([name]) => enabledTools.includes(name))
   );
@@ -29,21 +28,25 @@ export async function runAgent({
     await config?.onEvent?.(e);
   };
   const maxTurns = config?.maxTurns ?? 10;
+  const hasTools = Object.keys(allowedTools).length > 0;
+  const tools = hasTools
+    ? (Object.fromEntries(
+        Object.entries(allowedTools).map(([name, item]) => [
+          name,
+          tool({
+            description: item.description,
+            inputSchema: item.inputSchema,
+          }),
+        ])
+      ) satisfies ToolSet)
+    : undefined;
 
   for (let turn = 1; turn <= maxTurns; turn++) {
     await emit({ type: 'llm_call', turn });
     const result = await generateText({
       model,
       messages,
-      tools: Object.fromEntries(
-        Object.entries(allowedTools).map(([name, tool]) => [
-          name,
-          {
-            description: tool.description,
-            inputSchema: tool.inputSchema,
-          },
-        ])
-      ) satisfies ToolSet,
+      tools,
     });
     if (!result.toolCalls.length) {
       await emit({ type: 'done', text: result.text, turns: turn });

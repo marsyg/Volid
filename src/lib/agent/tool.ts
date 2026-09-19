@@ -23,6 +23,12 @@ const createDirectoryInput = z.object({
     parentId: z.string().optional(),
     name: z.string(),
 })
+const searchFileInput = z.object({
+    query: z.string().describe("Search keyword to match against file names and contents"),
+})
+const deleteFileInput = z.object({
+    fileId: z.string().describe("ID of the file or folder to delete"),
+})
 export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     
    "listFile": {
@@ -57,25 +63,24 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
             return { ok: true, data: content }
         }
     },
-    "createRenderResumeDataCache": {
-        name: "createRenderResumeDataCache",
-        description: "create a render resume data cache",
-        inputSchema: z.object({}),
-        execute: async () => {
-            return { ok: true, data: [] }
-        }
-    },
     "searchFile": {
         name: "searchFile",
-        description: "search for a file",
-        inputSchema: z.object({}),
-        execute: async () => {
-            return { ok: true, data: [] }
+        description: "search for files in the project by filename or content keyword",
+        inputSchema: searchFileInput,
+        execute: async (ctx: ToolContext, input: unknown) => {
+            const { query } = searchFileInput.parse(input)
+            const { userId, projectId, convex } = ctx
+            const matches = await convex.query(api.agentFiles.searchFiles, {
+                userId,
+                projectId,
+                query,
+            })
+            return { ok: true, data: matches }
         }
     },
     "writeFile": {  
         name: "writeFile",
-        description: "write a file",
+        description: "write or update the content of an existing file",
         inputSchema: writeFileInput,
         execute: async (ctx: ToolContext, input: unknown) => {
             const { fileId, content } = writeFileInput.parse(input)
@@ -90,7 +95,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     },
     "createFile": {
         name: "createFile",
-        description: "create a file",
+        description: "create a new file in a project folder",
         inputSchema: createFileInput,
         execute: async (ctx: ToolContext, input: unknown) => {
             const { userId, projectId, convex } = ctx
@@ -107,7 +112,7 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
     },
     "createDirectory": {
         name: "createDirectory",
-        description: "create a directory",
+        description: "create a new directory/folder in a project",
         inputSchema: createDirectoryInput,
         execute: async (ctx: ToolContext, input: unknown) => {
             const { userId, projectId, convex } = ctx
@@ -119,6 +124,20 @@ export const TOOL_REGISTRY: Record<string, ToolDefinition> = {
                 name,
             })
             return { ok: true, data: createDirectory }
+        }
+    },
+    "deleteFile": {
+        name: "deleteFile",
+        description: "delete a file or folder from the project",
+        inputSchema: deleteFileInput,
+        execute: async (ctx: ToolContext, input: unknown) => {
+            const { userId, convex } = ctx
+            const { fileId } = deleteFileInput.parse(input)
+            const result = await convex.mutation(api.agentFiles.deleteFile, {
+                userId,
+                fileId: fileId as Id<"files">,
+            })
+            return { ok: true, data: result }
         }
     }
 }

@@ -96,7 +96,7 @@ export const getRunAgent = query({
     await assertProjectOwner(ctx, args.projectId, args.userId);
     const { runId } = args;
     
-    return await ctx.db.get('agentRuns', runId);
+    return await ctx.db.get(runId);
   },
 });
 export const getRunAgentById = query({
@@ -108,7 +108,7 @@ export const getRunAgentById = query({
   handler: async (ctx, args) => {
     await assertProjectOwner(ctx, args.projectId, args.userId);
     const { runId } = args;
-    return await ctx.db.get('agentRuns', runId);  
+    return await ctx.db.get(runId);  
   },
 });
 

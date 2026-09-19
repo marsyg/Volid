@@ -132,3 +132,26 @@ export const upsertProjectMemory = mutation({
     });
   },
 });
+
+export const clearMessagesForCurrentUser = mutation({
+  args: {
+    projectId: v.id('projects'),
+  },
+  handler: async (ctx, args) => {
+    const identity = await verifyAuth(ctx);
+    await assertProjectOwner(ctx, args.projectId, identity.subject);
+
+    const messages = await ctx.db
+      .query('agentMessages')
+      .withIndex('by_project_user_created', (q) =>
+        q.eq('projectId', args.projectId).eq('userId', identity.subject),
+      )
+      .collect();
+
+    for (const message of messages) {
+      await ctx.db.delete(message._id);
+    }
+
+    return { cleared: messages.length };
+  },
+});

@@ -14,6 +14,7 @@ const enabledTools = [
   "searchFile",
   "createFile",
   "createDirectory",
+  "deleteFile",
 ];
 
 export async function POST(req: Request) {
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "OpenRouter is not configured" }, { status: 500 });
   }
 
-  const { prompt, projectId } = await req.json();
+  const { prompt, projectId, model } = await req.json();
 
   if (typeof prompt !== "string" || !prompt.trim()) {
     return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
       projectId: projectId as Id<"projects">,
       userId,
       enabledTools,
+      model: typeof model === "string" ? model : undefined,
     },
   });
 

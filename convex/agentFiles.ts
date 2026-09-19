@@ -153,3 +153,69 @@ export const createFolder = mutation({
     return folderId;
   },
 });
+
+export const searchFiles = query({
+  args: {
+    userId: v.string(),
+    projectId: v.id("projects"),
+    query: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await assertProjectOwner(ctx, args.projectId, args.userId);
+
+    const files = await ctx.db
+      .query("files")
+      .withIndex("by_project", (q) => q.eq("projectId", args.projectId))
+      .collect();
+
+    const normalizedQuery = args.query.trim().toLowerCase();
+    if (!normalizedQuery) return files;
+
+    return files.filter(
+      (file) =>
+        file.name.toLowerCase().includes(normalizedQuery) ||
+        (file.content && file.content.toLowerCase().includes(normalizedQuery))
+    );
+  },
+});
+
+export const deleteFile = mutation({
+  args: {
+    userId: v.string(),
+    fileId: v.id("files"),
+  },
+  handler: async (ctx, args) => {
+    const file = await ctx.db.get(args.fileId);
+    if (!file) throw new Error("File not found");
+
+    await assertProjectOwner(ctx, file.projectId, args.userId);
+
+    const deleteRec = async (id: Id<"files">) => {
+      const target = await ctx.db.get(id);
+      if (!target) return;
+
+      if (target.type === "folder") {
+        const children = await ctx.db
+          .query("files")
+          .withIndex("by_project_parent", (q) =>
+            q.eq("projectId", target.projectId).eq("parentId", id)
+          )
+          .collect();
+
+        for (const child of children) {
+          await deleteRec(child._id);
+        }
+      }
+
+      await ctx.db.delete(id);
+    };
+
+    await deleteRec(args.fileId);
+
+    await ctx.db.patch(file.projectId, {
+      updatedAt: Date.now(),
+    });
+
+    return { success: true };
+  },
+});

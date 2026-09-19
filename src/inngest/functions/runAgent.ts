@@ -33,7 +33,8 @@ export const runAgentFunction = inngest.createFunction(
         baseURL: 'https://openrouter.ai/api/v1',
           apiKey: process.env.OPENROUTER_API_KEY,
         });
-    const { runId, prompt, projectId, userId, enabledTools } = event.data;
+    const { runId, prompt, projectId, userId, enabledTools, model: requestedModel } = event.data;
+    const modelId = requestedModel || 'openai/gpt-oss-120b';
     const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
     await step.run('mark-agent-run-running', async () => {
@@ -90,7 +91,7 @@ export const runAgentFunction = inngest.createFunction(
         ];
 
         return await runAgent({
-          model: openrouter('openai/gpt-oss-120b'),
+          model: openrouter(modelId),
           messages,
           ctx: {
             userId,
@@ -130,7 +131,7 @@ export const runAgentFunction = inngest.createFunction(
 
       await step.run('update-project-memory', async () => {
         const summaryResult = await generateText({
-          model: openrouter('openai/gpt-oss-120b'),
+          model: openrouter(modelId),
           prompt: `
 Update the durable memory for this coding agent project.
 

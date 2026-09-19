@@ -3,8 +3,7 @@
 //  runner.ts stays focused on loop control
 
 import type { ToolCallPart, ToolResultPart } from 'ai';
-import type { ToolDefinition, ToolContext, RunnerEvent, ToolRegistry } from './type';
-import { TOOL_REGISTRY } from './tool';
+import type { ToolContext, RunnerEvent, ToolRegistry } from './type';
 
 export async function executeTools(
   calls: ToolCallPart[],
