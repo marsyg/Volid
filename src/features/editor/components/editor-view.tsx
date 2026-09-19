@@ -10,7 +10,6 @@ import { CodeEditor } from './code-editor';
 import { getContainer } from '@/lib/webcontainer';
 import { getFilePath } from '@/lib/buildTree';
 import { useFiles } from '../../projects/hooks/use-file';
-import { getPath } from 'recharts/types/shape/Curve';
 const DEBOUNCE_MS = 1500;
 
 export const EditorView = ({ projectId }: { projectId: Id<'projects'> }) => {

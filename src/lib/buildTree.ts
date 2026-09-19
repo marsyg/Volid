@@ -1,5 +1,3 @@
-import { WebContainer } from "@webcontainer/api";
-import { api } from "../../convex/_generated/api";
 import { Id, Doc } from "../../convex/_generated/dataModel";
 import type { FileSystemTree } from "@webcontainer/api";
 

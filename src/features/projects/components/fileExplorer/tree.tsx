@@ -29,8 +29,6 @@ export const Tree = ({
   const [isOpen, setIsOpen] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
   const [creating, setCreating] = useState<'file' | 'folder' | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
   const createFile = useCreateFile();
   const createFolder = useCreateFolder();
   const deleteFile = useDeleteFile();
@@ -157,7 +155,6 @@ export const Tree = ({
           onCreateFile={() => setCreating('file')}
           onCreateFolder={() => setCreating('folder')}
           onDelete={() => {
-            setDeleting(true);
             deleteFile({ fileId: file._id });
           }}
           onOpenTerminal={() => { setTerminal(true) }}
@@ -189,7 +186,6 @@ export const Tree = ({
         onClick={() => handleClick(projectId, file._id, false)}
         onCreateFile={() => { }}
         onDelete={() => {
-          setDeleting(true);
           deleteFile({ fileId: file._id });
         }}
         onRename={() => setIsRenaming(true)}

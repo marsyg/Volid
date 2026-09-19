@@ -39,7 +39,7 @@ export const provideInlineCompletion = inngest.createFunction(
     async ({ step, event }) => {
         console.log("this is event triggeres",event)
       console.log("event.data", event.data);
-    const { languageId, code, postion } = event.data;
+    const { languageId, code } = event.data;
     const codeBeforeCursor = code.codeBeforeCursor;
     const codeAfterCursor = code.codeAfterCursor;
 

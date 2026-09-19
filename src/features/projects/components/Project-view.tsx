@@ -1,9 +1,8 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { cn } from '@/lib/utils';
-import { FolderGit2Icon, PlusIcon, SearchIcon, SparklesIcon } from 'lucide-react';
+import { PlusIcon, SearchIcon } from 'lucide-react';
 import { Poppins } from 'next/font/google';
 import { FaGithub } from 'react-icons/fa';
 import { useCreateProjects } from '../hooks/use-projects';
@@ -15,7 +14,7 @@ import {
 } from 'unique-names-generator';
 import { ProjectList } from './project-list';
 import { ProjectCommandDialog } from './projects-command-dialog';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 
 const font = Poppins({
@@ -27,7 +26,7 @@ export const ProjectView = () => {
   const [commandDialogOpen, setCommandDialogOpen] = useState(false);
   const createProject = useCreateProjects();
 
-  const handleCreateNewProject = () => {
+  const handleCreateNewProject = useCallback(() => {
     const projectName = uniqueNamesGenerator({
       dictionaries: [adjectives, animals, colors],
       separator: '-',
@@ -36,7 +35,7 @@ export const ProjectView = () => {
     createProject({
       name: projectName,
     });
-  };
+  }, [createProject]);
 
   // Keyboard shortcuts for dashboard: J (New), I (Import), ⌘K (Search)
   useEffect(() => {
@@ -60,7 +59,7 @@ export const ProjectView = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [handleCreateNewProject]);
 
   return (
     <>

@@ -76,9 +76,15 @@ export const CodeEditor = ({ fileName, intailValue, onChange }: Props) => {
     monaco.editor.setTheme('custom-dark');
   }, [monaco]);
 
+  useEffect(() => {
+    return () => {
+      changeSubscriptionRef.current?.dispose();
+    };
+  }, []);
+
   const handleEditorOnMount = (
     editor: editorType.IStandaloneCodeEditor,
-    monaco: Monaco,
+    monacoInstance: Monaco,
   ) => {
     editorRef.current = editor;
     const model = editor.getModel();
@@ -88,12 +94,12 @@ export const CodeEditor = ({ fileName, intailValue, onChange }: Props) => {
       changeSubscriptionRef.current.dispose();
     }
 
-    const languageId = model.getLanguageId();
-    // changeSubscriptionRef.current =
-    //   monaco.languages.registerInlineCompletionsProvider(
-    //     languageId,
-    //     createMyInlineCompletionsProvider(),
-    //   );
+    const currentLanguageId = model.getLanguageId();
+    changeSubscriptionRef.current =
+      monacoInstance.languages.registerInlineCompletionsProvider(
+        currentLanguageId,
+        createMyInlineCompletionsProvider(),
+      );
 
     editor.updateOptions({
       minimap: { enabled: true },

@@ -6,7 +6,6 @@ import {
   ArrowRightIcon,
   ClockIcon,
   FolderIcon,
-  GlobeIcon,
   Loader2Icon,
 } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';

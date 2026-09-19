@@ -2,7 +2,6 @@ import {
   ChevronRightIcon,
   CopyMinusIcon,
   FileIcon,
-  FolderPlus,
   FolderPlusIcon,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -21,8 +20,7 @@ import { LoadingRow } from './loading-row';
 import { Tree } from './tree';
 
 export const FileExplorer = ({ projectId }: { projectId: Id<'projects'> }) => {
-  const [openFiles, setOpenFiles] = useState<number[]>([]);
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState<boolean>(true);
   const [collapse, setCollapse] = useState(0);
   const [creating, setCreating] = useState<'file' | 'folder' | null>(null);
 
@@ -54,11 +52,11 @@ export const FileExplorer = ({ projectId }: { projectId: Id<'projects'> }) => {
         <div
           role="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="group/project curosor-pointer w-full bg-accent text-left flex items-center gap-0.5"
+          className="group/project cursor-pointer w-full bg-accent text-left flex items-center gap-0.5"
         >
           <ChevronRightIcon
             className={cn(
-              'size-4 shrink- text-muted-foreground group-hover:translate-x-1',
+              'size-4 shrink-0 text-muted-foreground group-hover:translate-x-1',
               isOpen ? 'rotate-90' : 'rotate-0',
             )}
           />

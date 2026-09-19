@@ -20,12 +20,18 @@ export const PreviewView = () => {
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const previewUrl = useEditorStore((state) => state.previewUrl);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [url, setUrl] = useState('http://localhost:3000');
+  const [customUrl, setCustomUrl] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const setTerminal = useEditorStore((state) => state.setTerminal);
 
+  const displayUrl = customUrl ?? previewUrl ?? 'http://localhost:3000';
+
   const handleRefresh = () => {
     setIsRefreshing(true);
+    const targetUrl = customUrl ?? previewUrl;
+    if (iframeRef.current && targetUrl) {
+      iframeRef.current.src = targetUrl;
+    }
     setTimeout(() => setIsRefreshing(false), 600);
   };
 
@@ -61,8 +67,8 @@ export const PreviewView = () => {
           <LockIcon className="size-3 text-emerald-500 shrink-0" />
           <input
             type="text"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            value={displayUrl}
+            onChange={(e) => setCustomUrl(e.target.value)}
             className="w-full bg-transparent outline-none text-xs text-foreground font-mono truncate"
           />
         </div>
@@ -107,7 +113,7 @@ export const PreviewView = () => {
 
           <button
             type="button"
-            onClick={() => window.open(url, '_blank')}
+            onClick={() => window.open(displayUrl, '_blank')}
             className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors"
             title="Open in new window"
           >

@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LucideIcon } from 'lucide-react';
 import { Id } from '../../../../../convex/_generated/dataModel';
-import { useFile, useFiles, useFolderContent } from '../../hooks/use-file';
+import { useFiles, useFolderContent } from '../../hooks/use-file';
 import CustomButton from './Button';
 
 type ContextValue =
@@ -48,7 +48,6 @@ type props = baseProps & ContextMenuProps;
 
 export const ContextMenu = ({
   projectId,
-  fileId,
   onChange,
   value,
   placeholder,
@@ -56,7 +55,6 @@ export const ContextMenu = ({
   icons,
 }: props) => {
   const files = useFiles(projectId);
-  const file = useFile(fileId, projectId);
   const folder = useFolderContent({ projectId });
   const contextOptions: ContextMenuOption[] = [
     {

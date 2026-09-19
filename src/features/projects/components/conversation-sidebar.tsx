@@ -5,7 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { BotIcon, ChevronDown, PaperclipIcon, SendIcon, SparklesIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useQuery } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../../convex/_generated/api';
 import { Id } from '../../../../convex/_generated/dataModel';
 import { ContextMenu } from './conversationSidebar/ContextMenu';
@@ -20,6 +20,8 @@ export const ConversationSidebar = ({ projectId }: { projectId: Id<'projects'> }
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
+  const clearMessages = useMutation(api.agentMemory.clearMessagesForCurrentUser);
+
   const messages = useQuery(api.agentMemory.getRecentMessagesForCurrentUser, {
     projectId,
     limit: 50,
@@ -33,6 +35,16 @@ export const ConversationSidebar = ({ projectId }: { projectId: Id<'projects'> }
   const isRunning =
     isSending || activeRun?.status === 'pending' || activeRun?.status === 'running';
 
+  const handleNewConversation = async () => {
+    try {
+      await clearMessages({ projectId });
+      setPrompt('');
+      setContext('');
+    } catch (err) {
+      console.error('Failed to clear conversation', err);
+    }
+  };
+
   const submitPrompt = async () => {
     const trimmedPrompt = prompt.trim();
     if (!trimmedPrompt || isSending) return;
@@ -40,11 +52,15 @@ export const ConversationSidebar = ({ projectId }: { projectId: Id<'projects'> }
     setIsSending(true);
     setSendError(null);
 
+    const fullPrompt = context
+      ? `[Context: ${context}]\n\n${trimmedPrompt}`
+      : trimmedPrompt;
+
     try {
       const response = await fetch('/api/agent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: trimmedPrompt, projectId }),
+        body: JSON.stringify({ prompt: fullPrompt, projectId, model }),
       });
 
       if (!response.ok) {
@@ -74,7 +90,7 @@ export const ConversationSidebar = ({ projectId }: { projectId: Id<'projects'> }
             <p className="truncate text-xs text-muted-foreground">AI coding assistant</p>
           </div>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label="New conversation">
+        <Button variant="ghost" size="icon-sm" aria-label="New conversation" onClick={() => void handleNewConversation()}>
           <SparklesIcon className="size-4" />
         </Button>
       </header>

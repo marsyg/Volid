@@ -22,10 +22,10 @@ export const useCreateProjects = () => {
       if (existingProject !== undefined) {
         const newProject = {
           _id: crypto.randomUUID() as Id<'projects'>,
-          _creationTime: Date.now(),
+          _creationTime: 0,
           name: args.name,
           ownerId: 'anonymous',
-          updatedAt: Date.now(),
+          updatedAt: 0,
         };
 
         localStorage.setQuery(api.projects.get, {}, [
@@ -47,7 +47,7 @@ export const useRenameProject = (projectId: Id<'projects'>) => {
         const updatedProject = {
           ...existingProject,
           name: args.name,
-          updatedAt: Date.now(),
+          updatedAt: 0,
         };
         localStorage.setQuery(
           api.projects.getById,
@@ -58,9 +58,9 @@ export const useRenameProject = (projectId: Id<'projects'>) => {
 
       const projectsList = localStorage.getQuery(api.projects.get);
       if (projectsList !== undefined && projectsList !== null) {
-        const updatedList = projectsList.map((p: any) =>
+        const updatedList = projectsList.map((p) =>
           p._id === projectId
-            ? { ...p, name: args.name, updatedAt: Date.now() }
+            ? { ...p, name: args.name, updatedAt: 0 }
             : p,
         );
         localStorage.setQuery(api.projects.get, {}, updatedList);

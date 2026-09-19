@@ -85,22 +85,22 @@ export function createMyInlineCompletionsProvider(): Monaco.languages.InlineComp
     },
 
     // REQUIRED: called when Monaco is done with a completions list
-    disposeInlineCompletions(completions, reason) {
+    disposeInlineCompletions() {
       // cleanup if needed, often a no-op
     },
 
     // OPTIONAL: called when an item is shown to the user
-    handleItemDidShow(completions, item, updatedInsertText, editDeltaInfo) {
+    handleItemDidShow(_completions, _item, updatedInsertText) {
       console.log("Item shown:", updatedInsertText);
     },
 
     // OPTIONAL: called when user partially accepts (Tab through word-by-word)
-    handlePartialAccept(completions, item, acceptedCharacters, info) {
+    handlePartialAccept(_completions, _item, _acceptedCharacters, info) {
       console.log("Partial accept, chars:", info.acceptedLength);
     },
 
     // OPTIONAL: called when an item's lifetime ends (accepted, rejected, expired)
-    handleEndOfLifetime(completions, item, reason, lifetimeSummary) {
+    handleEndOfLifetime(_completions, _item, reason) {
       console.log("End of lifetime, reason:", reason);
     },
   };

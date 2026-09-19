@@ -1,4 +1,4 @@
-import { Maximize2, Minimize2, PinIcon, XIcon } from 'lucide-react';
+import { Maximize2, PinIcon, XIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import {
   Breadcrumb,
@@ -10,33 +10,27 @@ import {
 } from '@/components/ui/breadcrumb';
 import { useFile, useFiles } from '@/features/projects/hooks/use-file';
 import { buildPath, cn } from '@/lib/utils';
-import { Doc, type Id } from '../../../../convex/_generated/dataModel';
+import { type Id } from '../../../../convex/_generated/dataModel';
 import { useEditorStore } from '../store/useEditorStore';
 
-//double click pe pinned true karna hai
-// store tabs lene hai add use map karna hai
-// individual tab ka structure based on the
 interface TabItemProps {
-  onClick: () => void;
-  onDoubleClick: () => void;
   activeId: Id<'files'> | null;
   pinned: boolean;
   tabId: Id<'files'>;
   projectId: Id<'projects'>;
 }
 const TabItem = ({
-  onClick,
-  onDoubleClick,
   activeId,
   pinned,
   tabId,
   projectId,
-}: TabItemProps & { projectId: Id<'projects'> }) => {
+}: TabItemProps) => {
   const { closeTab, setActiveTab } = useEditorStore();
   const file = useFile(tabId, projectId);
   const tabName = file?.name;
   const isActive = activeId === tabId;
-  const handleClose = (projectId: Id<'projects'>, tabId: Id<'files'>) => {
+  const handleClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
     closeTab(projectId, tabId);
   };
   return (
@@ -44,26 +38,24 @@ const TabItem = ({
       onClick={() => {
         setActiveTab(projectId, tabId);
       }}
-      className={cn('flex group items-center ', { 'bg-muted': isActive })}
+      className={cn('flex group items-center cursor-pointer px-2 py-1 text-xs border-r border-border/40 hover:bg-muted/60 transition-colors', { 'bg-muted text-foreground font-medium': isActive, 'text-muted-foreground': !isActive })}
     >
-      <div className="flex items-center mx-1">
+      <div className="flex items-center gap-1.5">
         <span>{tabName}</span>
         <XIcon
-          onClick={() => handleClose(projectId, tabId)}
-          className="size-2.5 m-1 opacity-0 group-hover:opacity-100 transition hover:bg-gray-600 hover:scale-150 "
+          onClick={handleClose}
+          className="size-3.5 p-0.5 rounded-sm opacity-0 group-hover:opacity-100 hover:bg-accent hover:text-foreground transition-opacity"
         />
-        {pinned && <PinIcon className="size-2" />}
+        {pinned && <PinIcon className="size-2.5 text-muted-foreground" />}
       </div>
     </div>
   );
 };
 export const TabBar = ({
-  activeTab,
-  setActiveTab,
   projectId,
 }: {
-  activeTab: 'code' | 'preview';
-  setActiveTab: (tab: 'code' | 'preview') => void;
+  activeTab?: 'code' | 'preview';
+  setActiveTab?: (tab: 'code' | 'preview') => void;
   projectId: Id<'projects'>;
 }) => {
   const { tabs } = useEditorStore();
@@ -83,8 +75,6 @@ export const TabBar = ({
         {tabBars?.map((tab, index) => (
           <TabItem
             key={index}
-            onClick={() => {}}
-            onDoubleClick={() => {}}
             activeId={activeTabId ?? null}
             pinned={false}
             tabId={tab}

@@ -2,11 +2,16 @@ import { Terminal, useTerminal } from "@wterm/react";
 import "@wterm/react/css";
 import { getContainer } from '@/lib/webcontainer';
 import { useRef, useEffect } from "react";
-import { WebContainerProcess } from "@webcontainer/api";
+
 function VolidTerminal() {
   const { ref, write } = useTerminal();
   const inputWriterRef = useRef<WritableStreamDefaultWriter | null>(null);
-  const processRef = useRef<WebContainerProcess | null>(null);
+  const writeRef = useRef(write);
+
+  useEffect(() => {
+    writeRef.current = write;
+  }, [write]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -14,12 +19,15 @@ function VolidTerminal() {
       const shellProcess = await container.spawn('jsh', {
         terminal: { cols: 80, rows: 24 },
       });
-      if (cancelled) return;
+      if (cancelled) {
+        shellProcess.kill();
+        return;
+      }
 
       inputWriterRef.current = shellProcess.input.getWriter();
 
       shellProcess.output.pipeTo(new WritableStream({
-        write(data) { write(data); },
+        write(data) { writeRef.current?.(data); },
       }));
     });
 
