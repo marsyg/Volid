@@ -2,136 +2,121 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LucideIcon } from 'lucide-react';
+import {
+  FileCodeIcon,
+  FolderIcon,
+  LayersIcon,
+  LucideIcon,
+  PaperclipIcon,
+} from 'lucide-react';
 import { Id } from '../../../../../convex/_generated/dataModel';
 import { useFiles, useFolderContent } from '../../hooks/use-file';
 import CustomButton from './Button';
 
-type ContextValue =
-  | { type: 'codebase' }
-  | { type: 'currentFile' }
-  | { type: 'selection' }
-  | { type: 'file'; fileId: Id<'files'> }
-  | { type: 'folder' }
-  | { type: 'folderContent'; folderId: Id<'files'> };
-
-type ContextItemOption = {
-  type: 'item';
-  label: string;
-  value: ContextValue;
-};
-type ContextSubMenuOption = {
-  type: 'submenu';
-  label: string;
-  children: ContextItemOption[];
-};
-type ContextMenuOption = ContextItemOption | ContextSubMenuOption;
-type baseProps = {
-  projectId: Id<'projects'>;
-  fileId?: Id<'files'>;
-  onChange: (value: string) => void;
-};
 type ContextMenuProps = {
+  projectId: Id<'projects'>;
   value: string;
   onChange: (value: string) => void;
- 
-  placeholder: string;
+  placeholder?: string;
   className?: string;
   icons?: LucideIcon;
 };
-type props = baseProps & ContextMenuProps;
 
 export const ContextMenu = ({
   projectId,
   onChange,
   value,
-  placeholder,
+  placeholder = 'Attach Context',
   className,
-  icons,
-}: props) => {
+  icons = PaperclipIcon,
+}: ContextMenuProps) => {
   const files = useFiles(projectId);
   const folder = useFolderContent({ projectId });
-  const contextOptions: ContextMenuOption[] = [
-    {
-      type: 'item',
-      label: 'Codebase',
-      value: { type: 'codebase' },
-    },
-    {
-      type: 'item',
-      label: 'Current File',
-      value: { type: 'currentFile' },
-    },
-    {
-      type: 'item',
-      label: 'Selection',
-      value: { type: 'selection' },
-    },
-    ...(files?.length
-      ? [
-          {
-            type: 'submenu' as const,
-            label: 'Files',
-            children: files.map((file) => ({
-              type: 'item' as const,
-              label: file.name,
-              value: { type: 'file' as const, fileId: file._id },
-            })),
-          },
-        ]
-      : []),
-    ...(folder?.length
-      ? [
-          {
-            type: 'submenu' as const,
-            label: 'Folders',
-            children: folder.map((item) => ({
-              type: 'item' as const,
-              label: item.name,
-              value: { type: 'folder' as const, folderId: item._id },
-            })),
-          },
-        ]
-      : []),
-  ];
+
+  const onlyFiles = files?.filter((f) => f.type === 'file') ?? [];
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className={className}>
-        <CustomButton name={value || placeholder} Icon={icons} />
+        <CustomButton name={value ? `Attached` : placeholder} Icon={icons} />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent>
-        {contextOptions.map((contextOption) => {
-          if (contextOption && contextOption.type === 'submenu') {
-            return (
-              <DropdownMenuSub key={contextOption.label}>
-                <DropdownMenuSubTrigger>{contextOption.label}</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {contextOption.children.map((child) => (
-                    <DropdownMenuItem key={child.label} onSelect={() => onChange(child.value.type)}>
-                      {child.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            );
-          }
+      <DropdownMenuContent className="w-52 text-xs" align="start">
+        <DropdownMenuItem
+          onSelect={() => onChange('Codebase')}
+          className="flex items-center gap-2 text-xs cursor-pointer"
+        >
+          <LayersIcon className="size-3.5 text-muted-foreground" />
+          <span>Full Codebase</span>
+        </DropdownMenuItem>
 
-          return (
-            <DropdownMenuItem
-              key={contextOption.label}
-              onSelect={() => onChange(contextOption.value.type)}
-            >
-              {contextOption.label}
-            </DropdownMenuItem>
-          );
-        })}
+        <DropdownMenuItem
+          onSelect={() => onChange('Current File')}
+          className="flex items-center gap-2 text-xs cursor-pointer"
+        >
+          <FileCodeIcon className="size-3.5 text-muted-foreground" />
+          <span>Current Active File</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onSelect={() => onChange('Selection')}
+          className="flex items-center gap-2 text-xs cursor-pointer"
+        >
+          <span className="font-mono text-[11px] text-muted-foreground font-semibold">
+            {'{ }'}
+          </span>
+          <span>Editor Selection</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        {onlyFiles.length > 0 && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center gap-2 text-xs cursor-pointer">
+              <FileCodeIcon className="size-3.5 text-muted-foreground" />
+              <span>Project Files ({onlyFiles.length})</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="max-h-60 overflow-y-auto w-52 text-xs">
+              {onlyFiles.map((file) => (
+                <DropdownMenuItem
+                  key={file._id}
+                  onSelect={() => onChange(`file: ${file.name}`)}
+                  className="flex items-center gap-2 text-xs cursor-pointer truncate"
+                >
+                  <FileCodeIcon className="size-3 text-muted-foreground shrink-0" />
+                  <span className="truncate">{file.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
+
+        {folder && folder.length > 0 && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center gap-2 text-xs cursor-pointer">
+              <FolderIcon className="size-3.5 text-muted-foreground" />
+              <span>Project Folders</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="max-h-60 overflow-y-auto w-52 text-xs">
+              {folder.map((item) => (
+                <DropdownMenuItem
+                  key={item._id}
+                  onSelect={() => onChange(`folder: ${item.name}`)}
+                  className="flex items-center gap-2 text-xs cursor-pointer truncate"
+                >
+                  <FolderIcon className="size-3 text-muted-foreground shrink-0" />
+                  <span className="truncate">{item.name}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

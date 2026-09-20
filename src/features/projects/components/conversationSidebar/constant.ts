@@ -1,14 +1,13 @@
-
-
 export const ACCESS_OPTIONS = [
-  { label: 'Read', value: 'read' },
-  { label: 'Default', value: 'default' },
-  { label: 'Full', value: 'full' },
+  { label: 'Read & Write', value: 'default' },
+  { label: 'Read Only', value: 'read' },
+  { label: 'Full Access', value: 'full' },
 ];
 
 export const MODEL_OPTIONS = [
-  { label: 'GPT-4', value: 'gpt4' },
-  { label: 'Claude', value: 'claude' },
+  { label: 'GPT-4o', value: 'openai/gpt-4o' },
+  { label: 'Claude 3.5 Sonnet', value: 'anthropic/claude-3.5-sonnet' },
+  { label: 'GPT OSS 120B', value: 'openai/gpt-oss-120b' },
 ];
 
 export const REASONING_OPTIONS = [
