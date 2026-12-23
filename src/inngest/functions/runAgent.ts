@@ -72,7 +72,6 @@ export const runAgentFunction = inngest.createFunction(
       });
 
         const result = await step.run('run-agent', async () => {
-           console.log('OPENROUTER key at step time:', process.env.OPENROUTER_API_KEY); // add this
         const messages: ModelMessage[] = [
           { role: 'system', content: system },
           {
